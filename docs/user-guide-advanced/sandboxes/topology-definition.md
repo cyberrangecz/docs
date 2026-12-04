@@ -22,6 +22,7 @@ Hosts contains the list of end hosts to be deployed. A host has the following at
     * **mgmt_protocol (optional)**: protocol used for communication with base_box instance. supported options are `ssh` and `winrm` (default: `ssh`)
     * **mgmt_password (optional)**: SSH password for images that cannot receive the injected management key (see [mgmt_password](#mgmt_password))
 * **hidden (optional)**: whether the host should be hidden in a topology visualization (default: `False`)
+* **visible_by_roles (optional)**: list of [roles](#roles) to which the host is shown in a topology visualization, cannot be combined with `hidden`
 * **managed (optional)**: whether the [stage one](#managed-hosts) of the provisioning configures the host (default: `True`, see [managed hosts](#managed-hosts))
 * **volumes (optional)**: list of volumes that will be provisioned on the host (see [volumes](#volumes))
 * **extra (optional)**: a map used for defining extra values for the host, has no additional effect.
@@ -68,6 +69,7 @@ The list of routers. Routers are the only nodes through which hosts can communic
     * **mgmt_password (optional)**: SSH password for images that cannot receive the injected management key (see [mgmt_password](#mgmt_password))
 * **extra (optional)**: a map used for defining extra values for the router, has no additional effect.
 * **hidden (optional)**: whether the router and its networks and hosts should be hidden in a topology visualization (default: `False`)
+* **visible_by_roles (optional)**: list of [roles](#roles) to which the router and its networks and hosts are shown in a topology visualization, cannot be combined with `hidden`
 
     !!! note
         A router's **cidr** attribute has been deprecated since version 21.12.
@@ -85,7 +87,9 @@ The list of networks. A network is used to connect the router with the end host.
 * **name**: name of network ([names restriction](#names), [unique names restriction](#unique-names))
 * **cidr**: IPv4 address range in CIDR notation ([unique cidrs restriction](#disjunct-cidrs))
 * **accessible_by_user**: optional attribute, specifies which networks will be accessible by user (default: `True`), applies to the all hosts of a network
+* **accessible_by_roles (optional)**: list of [roles](#roles) to which the network is accessible, cannot be combined with `accessible_by_user`
 * **hidden (optional)**: whether the network and its hosts should be hidden in a topology visualization (default: `False`)
+* **visible_by_roles (optional)**: list of [roles](#roles) to which the network and its hosts are shown in a topology visualization, cannot be combined with `hidden`
 
 ### net_mappings
 
@@ -181,6 +185,7 @@ List of [hosts](#hosts) or [routers](#routers) that act as VPN gateways. Each en
 
 * **name**: name of a host or router defined in [hosts](#hosts) or [routers](#routers). It must reference an existing node.
 * **routes**: non-empty list of networks reachable through this entrypoint, in IPv4 CIDR notation (typically the sandbox internal networks to expose).
+* **accessible_by_roles (optional)**: list of [roles](#roles) whose VPN clients reach this entrypoint. An entrypoint without it is reachable by every VPN client of the sandbox.
 
 #### dns
 
@@ -198,6 +203,7 @@ vpn:
     - name: server-router
       routes:
         - 192.168.0.0/16
+      accessible_by_roles: [red-team]
   dns:
     servers:
       - 10.10.20.5
@@ -338,6 +344,8 @@ The following flavors can be deployed using the CyberRangeCZ Platform deployment
 | standard.medium | 1    | 4        | 80             |
 | standard.large  | 2    | 16       | 80             |
 
+The administrator of the platform can define flavor aliases (`flavor_mapping` in the sandbox-service configuration). An alias can be used as the `flavor` of a host or router in place of the flavor name of the cloud. The sandbox-service endpoint `GET /sandbox-service/api/v1/flavors` (for designers, organizers, and administrators) lists the flavors of the cloud project with their resources and aliases, and the aliases that map to a flavor the cloud does not offer. A definition that uses such an alias fails validation.
+
 
 ### Managed hosts
 
@@ -357,6 +365,38 @@ An unmanaged host can be a [network_forwarding](#network_forwarding) destination
 
 !!! note
     Unmanaged hosts require a version of the Ansible stage one repository newer than v2.2.1 (v2.3.0 or later).
+
+### Roles
+
+*(Since sandbox-service 4.3.0)*
+
+Roles limit what a trainee sees in the topology and what they can reach. A role is a name the author of the definition chooses (lowercase letters, digits, `_` and `-`, at most 128 characters), for example `red-team`. The roles of a definition are the names used in its role lists:
+
+* `visible_by_roles` of [hosts](#hosts), [routers](#routers) and [networks](#networks) controls the topology visualization, the same way as `hidden`, but per role.
+* `accessible_by_roles` of [networks](#networks) controls which roles get the nodes of the network in the user SSH config, the same way as `accessible_by_user`, but per role.
+* `accessible_by_roles` of [vpn](#vpn) entrypoints controls which roles reach the entrypoint over the VPN.
+
+```yaml
+networks:
+  - name: attacker-switch
+    cidr: 10.10.40.0/24
+    accessible_by_roles: [red-team]
+  - name: server-switch
+    cidr: 10.10.20.0/24
+    visible_by_roles: [red-team, blue-team]
+    accessible_by_roles: [blue-team]
+```
+
+The following rules apply.
+
+* A role list cannot be empty or `null`. Leave the attribute out to admit everyone, or use `hidden: True` to hide an element from everyone.
+* `visible_by_roles` cannot be combined with `hidden`, and `accessible_by_roles` of a network cannot be combined with `accessible_by_user`, even when the boolean attribute has its default value.
+* An element is shown or accessible to a user who holds at least one of the listed roles. A user without any role of the pool does not see or reach the role-scoped elements.
+* Organizers and administrators hold every role.
+
+Roles are granted to users per pool through the sandbox-service API (`/pools/{pool_id}/roles`); only roles that the definition of the pool declares can be granted. A definition without roles behaves as before.
+
+Each sandbox gets one SSH key pair per declared role. The [user SSH access](sandbox-access.md#user-access) archive of a user contains the key of each role they hold, and the SSH config uses it for the nodes of the networks scoped to that role. The [stage one](sandbox-provisioning.md#ansible-host-groups) of the provisioning authorizes only the shared user key; the public keys of the roles are available to the `playbook.yml` in the `global_ssh_public_user_keys_by_role` [variable](sandbox-provisioning.md#ansible-special-variables). Each role also gets its own NetBird setup key, see [VPN access](sandbox-access.md#vpn-access).
 
 ## Restrictions
 
