@@ -4,9 +4,9 @@ The purpose of the Training Agenda is to create and manage trainings that are on
 
 * **Training Definition** section is used to create and manage training definitions (the content of trainings). See [Linear Training Definition](training-definition/linear-training-definition.md).
 
-* **[Training Instance](training-instance.md)** section is used to create and manage training instances (a time-limited period to participate in training).
+* **[Training Instance](training-instance.md)** section is used to create and manage training instances (a time-limited period to participate in training). In a managed training instance, trainees work in sandboxes the instructor allocates in advance; in an [unmanaged](training-instance.md#managed-and-unmanaged-instances) one, each trainee allocates a sandbox of their own.
 
-* **Training Run** section is used to access new training runs and for the overview of already accessed training runs and their results. See [Linear Training Run](training-run/linear-training-run.md).
+* **Training Run** section is used to access new training runs and for the overview of already accessed training runs and their results. Trainees of unmanaged training instances also see the state of their own sandboxes there. See [Linear Training Run](training-run/linear-training-run.md).
 
 !!! note
     To access the above-mentioned pages in the portal, click the respective button on the front page of the CyberRangeCZ Platform portal.
