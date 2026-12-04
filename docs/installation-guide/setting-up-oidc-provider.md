@@ -1,6 +1,6 @@
 # Setting up OIDC Provider
 
-CyberRangeCZ Platform is deployed with Keycloak OIDC service. CyberRangeCZ Platform supports with Keycloak:
+CyberRangeCZ Platform is deployed with Keycloak 26 OIDC service. The Helm chart creates the realm `CRCZP` and the public client of the portal in it (`CRCZP-Client` in devops-tf-deployment). CyberRangeCZ Platform supports with Keycloak:
 
 * local Keycloak users
 * [external Kerberos and LDAP users](https://www.keycloak.org/docs/latest/server_admin/#_user-storage-federation)
@@ -10,7 +10,7 @@ Using OIDC providers directly in CyberRangeCZ Platform instead of local Keycloak
 
 ## General Setup
 
-Regardless of the used OIDC provider, you must register a new **Client** to obtain `client_id`.
+Regardless of the used OIDC provider, you must register a new **Client** to obtain `client_id`. The portal is a browser application, so the client is public: it has no client secret.
 
 !!! warning
     Make sure that OIDC provider:
@@ -19,6 +19,10 @@ Regardless of the used OIDC provider, you must register a new **Client** to obta
 
     * Supports the **user info endpoint** to validate the access token and retrieve base info about a user.
 
+    * Supports the **Authorization Code flow with PKCE** (code challenge method `S256`).
+
+    * Allows cross-origin requests from `https://<YOUR-SERVER-ADDRESS>` to its token endpoint, if it runs on another host. The browser exchanges the authorization code for the tokens.
+
 
 Set up the following parameters with given values.
 
@@ -26,6 +30,7 @@ Set up the following parameters with given values.
 
     ```
     https://<YOUR-SERVER-ADDRESS>
+    https://<YOUR-SERVER-ADDRESS>/login
     https://<YOUR-SERVER-ADDRESS>/index.html
     https://<YOUR-SERVER-ADDRESS>/silent-refresh.html
     ```
@@ -34,19 +39,25 @@ Set up the following parameters with given values.
     * openid
     * profile
     * email
+    * offline_access (optional, requested when `refreshToken` is set, see below)
 
 3. Grant Type
-    * implicit
+    * authorization code (standard flow)
+    * refresh token (the portal renews expired access tokens with it)
 
-4. Response Types
-    * token
-    * id_token
+4. PKCE Code Challenge Method
+    * S256
 
-5. Post-Logout Redirect
+5. Response Type
+    * code
+
+6. Post-Logout Redirect
 
     ```
-    https://<YOUR-SERVER-ADDRESS>/logout-confirmed
+    https://<YOUR-SERVER-ADDRESS>/login
     ```
+
+In devops-tf-deployment, add the provider to `oidc_providers` in `deployment.tfvars` with `responseType = "code"`. Set `refreshToken = true` to request the `offline_access` scope. The local Keycloak provider is configured this way by default.
 
 ### Selecting the Right Grant Types
 The selection of the right grant type is especially important for security reasons. In OpenID Connect exists 4 grant types:
@@ -60,6 +71,6 @@ Each type was predesigned for a different type of applications (**web, user-agen
 
 * **Authorization code grant** was mainly developed for a web application where the client_id and client_secret are safely stored in the back-end part of the application.
 
-* **Implicit code grant** was designed for user-agent applications that could not save client_secret in the code since it is directly propagated to the user in HTML. For that reason, we had used the Implicit code grant in our OIDC settings tutorial.
+* **Implicit code grant** was designed for user-agent applications that could not save client_secret in the code since it is directly propagated to the user in HTML. Earlier versions of this tutorial used it.
 
-Currently, the **best practice for security reasons** in user-agent applications is to use the Authorization code grant + PKCE. This is perfectly described in the following [**RFC 7636**](https://tools.ietf.org/html/rfc7636).
+Currently, the **best practice for security reasons** in user-agent applications is to use the Authorization code grant + PKCE, described in [**RFC 7636**](https://tools.ietf.org/html/rfc7636). CyberRangeCZ Platform uses it: the Keycloak client created by the Helm chart has the standard flow with PKCE (`S256`) and the implicit flow turned off. The implicit flow is turned on only in the development mode of the chart (Helm value `crczp-keycloak.development`), which serves a local frontend.

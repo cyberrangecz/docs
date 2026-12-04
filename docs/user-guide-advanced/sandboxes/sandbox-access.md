@@ -18,6 +18,7 @@ Sandbox access is divided into two major categories:
 * [Terminal Remote Access](#terminal-remote-access):  Access to the remote sandbox node from the local command-line interface. It requires additional configuration. We differentiate two types based on privileges:
      * [Management access](#management-access) is available for those who manage sandboxes or CyberRangeCZ Platform (role `instructor`).
      * [User access](#user-access) is provided for everyone else (role `trainee`).
+* [VPN Access](#vpn-access): Access to the sandbox networks from the local machine through the NetBird VPN. It requires the NetBird client and is available only for sandboxes whose definition has [VPN entrypoints](topology-definition.md#vpn).
 * [Web-based Access](#web-based-access): Access to the remote sandbox node through the CyberRangeCZ Platform portal in the web browser is available for everyone. It is simpler because it doesn't require any additional configuration. We support [Apache Guacamole](#apache-guacamole).
 
 
@@ -102,6 +103,10 @@ Access to the sandbox nodes is through the **Proxy Jump**, and a **MAN** node, a
     * `~/.ssh/pool-id-ID-sandbox-id-ID-user-config`: the SSH configuration file.
     * `~/.ssh/pool-id-ID-sandbox-id-ID-user-key`: the sandbox user SSH private key.
     * `~/.ssh/pool-id-ID-sandbox-id-ID-user-key.pub`: the sandbox user SSH public key.
+    * `~/.ssh/pool-id-ID-sandbox-id-ID-user-key-ROLE`: the SSH private key of a role, one file for each [role](topology-definition.md#roles) you hold in the pool (Since sandbox-service 4.3.0). The SSH configuration file uses it for the nodes of the networks scoped to the role. Organizers and administrators receive the keys of all the roles.
+
+    !!! note
+        If a network declares `accessible_by_roles`, the SSH configuration file contains its nodes only for users holding one of the [roles](topology-definition.md#roles).
 
 3. Connect to any virtual machine specified in the SSH configuration file except **Proxy Jump**, **MAN**.
 
@@ -130,6 +135,32 @@ Access to the sandbox nodes is through the **Proxy Jump**, and a **MAN** node, a
        ```
 
      Then use the RDP client and connect to a virtual machine using the `localhost:12345` address.
+
+### VPN Access
+
+A sandbox whose [topology definition](topology-definition.md#vpn) declares VPN entrypoints can be joined with the [NetBird](https://netbird.io) client. The VPN client then reaches the networks routed by the entrypoints directly from the local machine, without the SSH configuration. The portal offers VPN access unless the administrator of the platform turns it off in the portal configuration.
+
+1. Install the NetBird client, see the [NetBird installation guide](https://docs.netbird.io/get-started/install).
+
+2. Get the connect command of the sandbox:
+
+    * Trainees click the **VPN connection** button below the topology of the [training level](../../user-guide-basic/training-agenda/training-run/linear-training-run.md#4-training-level).
+    * Instructors click the **VPN connection** button below the sandbox topology opened from the [Pool Detail](../../user-guide-basic/sandbox-agenda/pool.md#sandbox-instances) page, or use the **Copy VPN Command** action in the sandbox table, which copies the connect command to the clipboard.
+
+    The **VPN connection** button opens a panel with the commands. Click a command to copy it.
+
+    * **Connect to the sandbox**: `netbird up --management-url <url> --setup-key <key>`. The command contains the setup key, which enrolls the local machine as a NetBird peer of the sandbox.
+    * **Disconnect from the NetBird network**: `netbird down`.
+    * **Deregister this peer**: `netbird deregister`.
+
+3. Run the connect command in a terminal. The networks routed by the entrypoints are then reachable from the local machine.
+
+The panel shows **VPN connection unavailable** when the sandbox offers no VPN access to you: its definition has no VPN entrypoints, its VPN was not provisioned, or no VPN key is available for your [roles](topology-definition.md#roles).
+
+The setup key depends on the [roles](topology-definition.md#roles) you hold in the pool. In a definition without roles, all users share one key. With roles, each role has its own key, which reaches the entrypoints scoped to the role and the entrypoints without `accessible_by_roles`. A user with several roles, an organizer, or an administrator gets one key covering all their roles.
+
+!!! note
+    If the NetBird VPN of a sandbox was not set up completely, the networking stage of the allocation fails with the message `NetBird VPN is incomplete`. [Restarting](../../user-guide-basic/sandbox-agenda/pool.md#sandbox-instances) the failed stage provisions the missing parts.
 
 ### Web-based Access
 Simple access to the sandbox node from within the web browser is available through the CyberRangeCZ Platform portal from the sandbox topology. An instructor can display the topology on the [Pool Detail](../../user-guide-basic/sandbox-agenda/pool.md#pool-detail) page, and for trainees, the topology is always displayed during a training run in [training levels](../../user-guide-basic/training-agenda/training-run/linear-training-run.md#4-training-level). Right-click on the selected network node (host or router) in the network topology will open the menu with the following options (see [VM manipulation](../../user-guide-basic/training-agenda/training-run/linear-training-run.md#topology):

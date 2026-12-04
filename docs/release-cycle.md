@@ -33,3 +33,9 @@ The planned release cadence is **quarterly**, with releases scheduled in:
 **March → June → September → December**
 
 This provides approximately three months between releases and allows time for feature development, testing, stabilization, and release preparation.
+
+## Releases
+
+| Release      | Helm chart crczp-head | devops-tf-deployment | Upgrade notes                                                                     |
+| ------------ | --------------------- | -------------------- | --------------------------------------------------------------------------------- |
+| **v2026.12** | 6.0.0                 | v3.0.0               | [Upgrading to v2026.12](installation-guide/installation-guide-overview.md#upgrading-to-v202612) |

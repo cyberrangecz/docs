@@ -1,17 +1,14 @@
 ## Images Overview
 
-Provides a list of available images that can be installed on virtual machines. Each row contains the following values of image parameters:
+Provides a list of available images that can be installed on virtual machines. The page is available to sandbox organizers; trainees cannot list the images. Each row contains the following values of image parameters:
 
 * **Name**: The unique name of the image.
 * **Default User**: User used to login to the virtual machine via GUI or connect via SSH.
 * **Updated At**: Last time image was updated.
-* **Gui Access**: Signals if graphical user interface is installed for the image.
-* **Size**: The size of the image, in gigabytes.
+* **GUI Access**: Signals if graphical user interface is installed for the image.
+* **Size (GB)**: The size of the image, in gigabytes.
 
-!!! note
-    Don't get confused by the **Gb** in the name of column **Size**. The value is in gigabytes, not gigabits.
-
-Click extend button :material-chevron-down:{: .icon .grey} to show **detailed information** about the image:
+Click a row or its extend button :material-chevron-down:{: .icon .grey} to show **detailed information** about the image. The attributes are laid out in as many columns as fit the width of the page:
 
 * **OS Distro**: Common name of operating system distribution.
 * **OS Type**: Linux or windows.
@@ -24,8 +21,10 @@ Click extend button :material-chevron-down:{: .icon .grey} to show **detailed in
 * **Tags**: Used to filter images.
 * **Version**: Specifies the version of the image.
 
-Checkbox **Only CRCZP images** allows filtering of images that are created by the CyberRangeCZ Platform team.
+Checkbox **Only custom images** allows filtering of images that have the custom property `owner_specified.openstack.custom` set to `true`.
 
 Checkbox **Only GUI access** allows filtering of images that have graphical user interface installed for the image.
+
+The field **Filter by name** filters the images by their name.
 
 ![overview-images](/img/user-guide-basic/sandbox-agenda/images/overview-images.png){: .shadow .center .radius-image }

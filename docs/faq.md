@@ -22,6 +22,8 @@ Here you can find the **Frequently asked questions** and answers regarding the *
 ### 4. **Q:** How can I define the level of interaction between trainees and hosts in a sandbox definition?
 **A:** Two options can be set up to limit the way trainees interact with hosts. The first option is to define an attribute `hidden: True` for any host. This node will not be displayed to the trainee in the topology visualization. The second option is to define `accessible_by_user: False` for a network, which blocks users from accessing nodes within this network and will also be left out of the user ssh config. By default, all other networks are user accessible.
 
+To set this per trainee, use `visible_by_roles` instead of `hidden` and `accessible_by_roles` instead of `accessible_by_user`, and grant the [roles](./user-guide-advanced/sandboxes/topology-definition.md#roles) to trainees in the pool.
+
 A detailed list of sandbox definition attributes can be found [here](./user-guide-advanced/sandboxes/topology-definition.md).
 
 <!--

@@ -1,18 +1,37 @@
 ## Training Runs Overview
-The page consists of a panel providing [access to training](#1-access-training) and a list of [training runs](#2-training-runs).
+The page consists of a panel providing [access to training](#1-access-training) and a list of [training runs](#2-training-runs). Trainees who allocate their own sandboxes also see the panel [Your Sandboxes](#3-trainee-sandboxes).
 
 ![TR-overview](/img/user-guide-basic/training-agenda/training-run/TR-overview.png){: .shadow .center .radius-image }
 
 ### 1. Access Training
-Enter the access token prefix and PIN provided by the instructor of the training instance into the two fields shown in the above figure. By clicking on the ![Access button](/img/buttons/access-button.png){: .inline-button } button, the system checks if there are any active training instances with a corresponding access token and any available sandboxes. If those conditions are fulfilled, the trainee will access the training run (particular training) with an assigned unique sandbox.
+Enter the access token prefix and the 4-digit PIN provided by the instructor of the training instance into the two fields shown in the above figure. By clicking on the ![Access button](/img/buttons/access-button.png){: .inline-button } button, the system checks if there is an active training instance with a corresponding access token. What happens next depends on the training instance:
+
+* In a [managed](../training-instance.md#managed-and-unmanaged-instances) training instance, the system checks if the pool of the training instance has a free sandbox. If it does, the trainee will access the training run (particular training) with an assigned unique sandbox.
+* In an unmanaged training instance, the trainee gets a sandbox of their own, see [Trainee Sandboxes](#3-trainee-sandboxes).
 
 !!! note
     If a trainee has already accessed a training run in a particular training instance and hasn't finished it yet, the training run will be resumed.
-    If a trainee has finished one training run, he will not be able to start another one instantly. However, to enable another run of the same training, you can delete the old run.
+    If a trainee has finished the training run, entering the access token again opens the results of that training run. To enable another run of the same training, the instructor can delete the old run on the [Training Instance Detail](../training-instance.md#training-instance-detail) page.
 
 ### 2. Training Runs
-It lists all training runs of the logged-in trainee. Each table row represents a training run of a particular training instance (trainee can access multiple training runs within training instance). The training run can be unfinished or finished. An unfinished run can be resumed using the :material-launch:{: .blue .icon} button or entering the access token in the Access Training panel.
+It lists all training runs of the logged-in trainee. Each table row represents a training run of a particular training instance. The training run can be unfinished or finished. An unfinished run can be resumed using the :material-launch:{: .blue .icon} button or entering the access token in the Access Training panel.
 A trainee can view the results of the finished training run by clicking the :material-poll-box:{: .blue .icon} button.
+
+The ![MITRE attack techniques button](/img/buttons/mitre-attack-techniques-button.png){: .inline-button } button above the table opens the [MITRE ATT&CK matrix](../training-definition/mitre-attack-matrix.md), which can also show only the training the trainee has played.
+
+### 3. Trainee Sandboxes
+Where the platform allows it, trainees of an unmanaged training instance allocate their own sandboxes. When a trainee enters the access token of such a training instance, the platform starts building a sandbox for them. The trainee enters the training run once the sandbox is ready. Until then, a window explains what to do:
+
+* **Sandbox not ready**: the sandbox is still being built. Once it is ready, enter the access token again or resume the training run in the table.
+* **Sandbox failed**: the sandbox failed. Remove it in the **Your Sandboxes** panel, then enter the access token again to get a new one.
+* **Sandbox being removed**: wait until the sandbox is gone, then enter the access token again to get a new one.
+* **Sandbox limit reached**: a trainee can have only one sandbox at a time. The window names the training whose sandbox blocks a new one. Finish that training run or remove its sandbox, then enter the access token again.
+* **Sandbox missing**: the training run has no sandbox any more. Enter the access token again to get a new one.
+* **New sandbox being prepared**: the previous sandbox of the training run is gone and a new one is being built. Once it is ready, enter the access token again or resume the training run in the table.
+
+While a trainee has a sandbox of their own, the **Your Sandboxes** panel is shown next to the Access Training panel. It shows the training the sandbox belongs to and its state, for example **Waiting to be built**, **Being built** with the current stage, **Ready**, **Building failed**, **Being removed**, or **Removal failed**. The panel refreshes itself while a sandbox is being built or removed. To remove a sandbox, click :material-delete:{: .red .icon} and confirm with **Remove**. Everything the trainee did in the sandbox is lost.
+
+Finishing a training run removes its sandbox. Depending on the platform configuration, trainee sandboxes are also removed automatically after a time limit (24 hours by default).
 
 ## Training Run
 
@@ -33,6 +52,9 @@ There are three types of questions:
 
 ### 2. Info Level
 The info level provides important information to trainees in text form.
+
+!!! tip
+    The text of a level can contain training materials attached by the designer of the training, such as images, audio and video recordings, or other files. Images, recordings and text files are shown directly in the level, and every material can be downloaded.
 
 ![TR-info](/img/user-guide-basic/training-agenda/training-run/TR-info.png){: .center .radius-image .shadow }
 
@@ -91,10 +113,19 @@ Right-click on the selected network node (host or router), the following menu wi
 
 !!! tip 
     **Double-click** a node to instantly **open CLI**.
-    Use **ctrl**+**alt**+**left**/**right** **arrow** keys to **switch between** opened Guacamole **tabs**.
 
-#### SSH Access
-In addition to connecting to the sandbox using Guacamole, it is also possible to connect to the sandbox machines locally using SSH. To do that, click the ![Get SSH config button](/img/buttons/get-ssh-config-button.png){: .inline-button } button and download the ZIP archive with the configuration of a user SSH access to the respective sandbox. More about SSH access can be found in [Sandbox SSH Access](../../../user-guide-advanced/sandboxes/sandbox-access.md#user-access).
+The options for connecting through Apache Guacamole are available only if the platform offers browser-based access to the sandbox.
+
+When the console needs extra steps for the keyboard or clipboard, an info icon :material-information-outline:{: .grey .icon} is shown in the console. Hover over it to see the notes:
+
+* On a Mac, the **Cmd** key arrives in the console as **Ctrl**, the modifier the remote system uses for shortcuts. In a terminal session, **Cmd**+**C** therefore interrupts the running command; copy with **Cmd**+**Shift**+**C**. In a graphical session, the right **Cmd** key arrives as the **Windows** key.
+* In a graphical session where the browser does not synchronize the clipboard automatically, paste text in two steps. Copy the text outside the console, press **Ctrl**+**V** (**Cmd**+**V** on a Mac) to pass it to the session, and then paste it with the shortcut of the remote shell, usually **Ctrl**+**Shift**+**V** (**Cmd**+**Shift**+**V** on a Mac).
+
+#### SSH and VPN Access
+In addition to connecting to the sandbox using Guacamole, it is also possible to connect to the sandbox machines from your own computer. The card in the corner of the topology panel offers the access methods enabled on the platform:
+
+* **SSH Config**: Downloads the ZIP archive with the configuration of a user SSH access to the respective sandbox. More about SSH access can be found in [Sandbox SSH Access](../../../user-guide-advanced/sandboxes/sandbox-access.md#user-access).
+* **VPN connection**: Opens a panel showing how to connect to the sandbox over VPN. The panel shows the command to **connect to the sandbox** and the command to **disconnect from the NetBird network**, each with a copy button, and a command to deregister your computer. The NetBird client must be installed on your computer; the panel links to its installation guide. If the sandbox has no VPN access configured, the panel says so.
 
 ## Training Run Results
 
