@@ -23,11 +23,13 @@ container_mappings:
 `containers` specify Docker containers' names and whether they are created from an *image* (as in `home-docker`) or a custom *Dockerfile* (`home-docker2`). In the case of a Dockerfile, a path to the Dockerfile in the repository has to be specified. Container *names* have to be unique, and either an *image* or a *dockerfile* have to be specified.
 
 !!! note
-    When using an image, a [default Dockerfile](https://github.com/cyberrangecz/backend-sandbox-service/blob/master/crczp/sandbox_ansible_app/lib/templates/Dockerfile.j2) is used. It installs an *OpenSSH server* on the container. This is necessary so that the trainees can connect. When using a custom Dockerfile, you also have to include the installation of the OpenSSH server.
+    When using an image, a [default Dockerfile](https://github.com/cyberrangecz/backend-sandbox-platform/blob/master/sandbox-service/crczp/sandbox_ansible_app/lib/templates/Dockerfile.j2) is used. It installs an *OpenSSH server* on the container. This is necessary so that the trainees can connect. When using a custom Dockerfile, you also have to include the installation of the OpenSSH server.
 
 ### Container Mappings
 
-`container_mappings` specify which containers will be set up on which hosts. Multiple containers can run on a single host (as seen in the example), and one container can be run on multiple different hosts. However, one container cannot run on a single host multiple times. Each container mapping consists of the container `name`, `host` (which will run the container), and a `port` of a host that is used to tunnel ssh from the container through the host and to the trainee. Two containers cannot share a single port on one host.
+`container_mappings` specify which containers will be set up on which hosts. Multiple containers can run on a single host (as seen in the example), and one container can be run on multiple different hosts. However, one container cannot run on a single host multiple times. Each container mapping consists of the `container` name, `host` (which will run the container), and a `port` of a host that is used to tunnel ssh from the container through the host and to the trainee. Two containers cannot share a single port on one host.
+
+The `host` and `container` names of a mapping are used as directory names when the platform generates the container files. A name that leads outside the containers directory (for example, one containing `..`) is rejected, and the networking stage fails.
 
 !!! warning "Docker requirements"
     An installation of docker and docker-compose, which enable this functionality, requires at least `Python 3.4` on the docker host. Image `debian-9-x86_64`, for instance, is not able to run the containers, and it is recommended to use `debian-12-x86_64` instead. Docker containers also require more resources, so using a reasonable flavor is recommended (`standard.large` was tested to run two containers on a single machine)
@@ -55,8 +57,8 @@ The docker containers are set up and started in **networking ansible**. If there
   become: yes
   tasks:
     - name: Build docker containers
-      community.docker.docker_compose:
-        project_src: "/home/user/containers/"
+      community.docker.docker_compose_v2:
+        project_src: "/home/crczp-user/containers/"
 ```
 
 Because the default account the users log into is root, a workaround is required in order to update system variables. To achieve this, the beginning of a `~/.profile` file has to be updated. To add `/root/.local/bin` to the `PATH`, for example, add the following line into the custom `Dockerfile`: `RUN sed -i '1iexport PATH="${PATH}:/root/.local/bin"' ~/.profile`.

@@ -12,6 +12,8 @@ APG training is conditioned by the creation of variant answers inside the sandbo
 
 It allows you to set the variables to random values based on the configuration of each variable. Variables are then set and used in the provisioning of the sandbox. 
 
+The values are generated once for each sandbox and stored, and trainees' answers are checked against the stored values. When the provisioning stage of a sandbox runs again, for example after a [restart of a failed stage](../../user-guide-basic/sandbox-agenda/pool.md#sandbox-instances), it receives the stored values instead of new ones. This requires the Ansible runner image `crczp-ansible-runner` 1.3.0 or newer.
+
 ## Variable Attributes
 
 Each variable can define the various attributes. 

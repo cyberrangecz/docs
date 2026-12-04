@@ -16,7 +16,7 @@ Instructor can click on the title of each sandbox definition to redirect to the 
     ![delete-sb](/img/user-guide-basic/sandbox-agenda/sandbox-definition/sandbox-definition-delete.png){: .shadow .center .radius-panel }
 
     !!! warning
-        Only sandbox definitions not assigned to any pool can be deleted!
+        Only sandbox definitions not assigned to any pool can be deleted! The deletion of a definition that pools still use is refused with the IDs of those pools. Delete those pools first.
 
 A new sandbox definition can be added by clicking on the ![Create button](/img/buttons/create-button.png){: .inline-button } button that redirects the instructor to the [Create Sandbox Definition](#create-sandbox-definition) page.
 
@@ -25,7 +25,7 @@ Before creating a sandbox, the sandbox's topology and user configuration of the 
 
 The page in the CyberRangeCZ Platform portal contains only one panel with two required fields:
 
-* **Git URL**: Git clone HTTPS URL of the sandbox definition. See the picture below.
+* **Git URL**: Git clone HTTPS URL of the sandbox definition. See the picture below. The URL must start with `https://` and end with `.git`, for example `https://git-service.com/path/to/sandbox-definitions/sandbox_name.git`. URLs of GitHub repositories are exempt from this rule.
 * **Revision**: A revision parameter typically, but not necessarily, names a commit object (mostly master).
 
 If these fields are correct, a new sandbox definition is created by clicking the ![Create button](/img/buttons/create-button.png){: .inline-button } button.
