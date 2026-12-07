@@ -99,7 +99,7 @@ The list of net_mappings. A net_mapping is used to connect the host to the netwo
 * **network**: name of the network defined in [networks](#networks)
 * **ip**: IPv4 address for the host, must be from IP address range of the network [address restriction](#address-restriction)
 
-The first net_mapping of a host is its main interface. Its address is the `user_network_ip` of the host in the [Ansible inventory](sandbox-provisioning.md#ansible-inventory), it carries the default route on Ubuntu and Debian 12+, it is the address of the host in the console, and it is the first entry of the host in the user SSH config (when its network is accessible by the user). The order of the other mappings does not matter for these. For a router, its first router_mapping is the main interface for `user_network_ip` and the user SSH config.
+The first net_mapping of a host is its main interface. Its address is the `user_network_ip` of the host in the [Ansible inventory](sandbox-provisioning.md#ansible-inventory), it carries the default route on Ubuntu and Debian 12+, and it is the address of the host in the console and the first entry of the host in the user SSH config, both when its network is accessible by the user. The order of the other mappings does not matter for these. For a router, its first router_mapping is the main interface for `user_network_ip` and the user SSH config.
 
 ### router_mappings
 
@@ -269,7 +269,7 @@ The platform uses Neutron TaaS (with the OVN driver) to mirror the traffic and d
 
 #### AWS
 
-The platform uses VPC Traffic Mirroring.
+The platform uses VPC Traffic Mirroring. AWS support is experimental.
 
 * Every source is on the network of the destination. Each network is its own VPC, and the traffic cannot be mirrored across VPCs.
 * There are at most 10 sources.
@@ -402,7 +402,7 @@ Each sandbox gets one SSH key pair per declared role. The [user SSH access](sand
 
 ### Names
 
-All names should have only characters: `a-z`, `A-Z`, `1-9`, and `-`, and the first character should be a lower case letter.
+All names should have only characters: `a-z`, `A-Z`, `0-9`, and `-`, and the first character should be a lower case letter.
 
 ### Unique Names
 
@@ -452,7 +452,7 @@ hosts:
     base_box:
       image: windows-10-0.2.0
       mgmt_user: windows
-      mgmt_protocol: wirm
+      mgmt_protocol: winrm
     flavor: standard.small
 
 routers:

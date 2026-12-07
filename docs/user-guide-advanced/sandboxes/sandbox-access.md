@@ -138,7 +138,7 @@ Access to the sandbox nodes is through the **Proxy Jump**, and a **MAN** node, a
 
 ### VPN Access
 
-A sandbox whose [topology definition](topology-definition.md#vpn) declares VPN entrypoints can be joined with the [NetBird](https://netbird.io) client. The VPN client then reaches the networks routed by the entrypoints directly from the local machine, without the SSH configuration. The portal offers VPN access unless the administrator of the platform turns it off in the portal configuration.
+A sandbox whose [topology definition](topology-definition.md#vpn) declares VPN entrypoints can be joined with the [NetBird](https://netbird.io) client. The VPN client then reaches the networks routed by the entrypoints directly from the local machine, without the SSH configuration. The portal offers VPN access only when the administrator of the platform turns it on (`sandboxAccess.vpn` in the portal configuration, off by default), and the sandbox-service configuration must contain the `netbird` section.
 
 1. Install the NetBird client, see the [NetBird installation guide](https://docs.netbird.io/get-started/install).
 
@@ -155,7 +155,7 @@ A sandbox whose [topology definition](topology-definition.md#vpn) declares VPN e
 
 3. Run the connect command in a terminal. The networks routed by the entrypoints are then reachable from the local machine.
 
-The panel shows **VPN connection unavailable** when the sandbox offers no VPN access to you: its definition has no VPN entrypoints, its VPN was not provisioned, or no VPN key is available for your [roles](topology-definition.md#roles).
+While the VPN of the sandbox is still being set up, the panel shows **Waiting for VPN credential provisioning**. When the VPN details cannot be loaded, it shows **VPN details unavailable** with a **Retry** button. It shows **VPN connection unavailable** when the sandbox offers no VPN access to you: its definition has no VPN entrypoints, or no VPN key is available for your [roles](topology-definition.md#roles).
 
 The setup key depends on the [roles](topology-definition.md#roles) you hold in the pool. In a definition without roles, all users share one key. With roles, each role has its own key, which reaches the entrypoints scoped to the role and the entrypoints without `accessible_by_roles`. A user with several roles, an organizer, or an administrator gets one key covering all their roles.
 

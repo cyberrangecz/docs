@@ -61,7 +61,7 @@ Lists the training runs of the training instance. Runs are either in the running
 
 In a [managed](#managed-and-unmanaged-instances) instance, each training run gets a sandbox from the pool when the trainee enters the access token. In an unmanaged instance, the run gets the trainee's own sandbox once it is built.
 
-To delete a training run together with its sandbox, click :material-delete:{: .red .icon} and confirm the deletion. The training run is deleted at once, and its sandbox is removed in the background. After that, the trainee can enter the access token again and start a new training run.
+To delete a training run together with its sandbox, click :material-delete:{: .red .icon} and confirm the deletion. The training run is deleted at once, and its sandbox is removed in the background. After that, the trainee can enter the access token again and start a new training run. In a managed instance, the sandbox is removed from the pool, so the new run needs another free sandbox in the pool; allocate one if needed. A sandbox that another training run still uses is kept.
 
 ![ATI-detail](/img/user-guide-basic/training-agenda/training-instance/ATI-detail.png){: .shadow .center .radius-image }
 
@@ -76,9 +76,9 @@ During the creation of the training instance, the second panel is hidden. To mak
 An instructor can use this panel to edit basic information about the training instance:
 
 * **Title** identifies a training instance, among others, but doesn't have to be unique.
-* **Start Time** and **End Time** define the time frame when trainees can access the training runs of the training instance. The start time is set to the current time by default and cannot be in the past. The end time must be after the start time.
+* **Start Time** and **End Time** define the time frame when trainees can access the training runs of the training instance. The start time is set to the current time by default and cannot be more than 30 seconds in the past. The end time must be after the start time.
 * **Access Token Prefix** is the first part of the access token that trainees use to access the training. A generated 4-digit PIN is added to the prefix. Whenever you change the prefix, a new PIN is generated.
-* **Training Definition** is the Linear Training Definition used in the training instance. The instructor can only choose from:
+* **Training Definition** is the Linear Training Definition used in the training instance. It is chosen when the training instance is created and cannot be changed afterwards. The instructor can only choose from:
     * Released training definitions and definitions created by the instructor if they also have the instructor role. 
     * All definitions (released/unreleased), if they also have the administrator role. 
 * **Pool** is the pool with sandboxes for the training instance, see [Assign Pool](#assign-pool).

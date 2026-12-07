@@ -23,7 +23,7 @@ sandbox-definition/
 
 A pool is tied to the revision of its definition when the pool is created. For definitions stored on GitLab, the revision is resolved to a commit, so every sandbox of the pool is built from the same commit.
 
-For definitions stored on GitHub, the behaviour depends on `topology_cache_mode` in the sandbox-service configuration. The topology of a GitHub definition is cached per branch for the time set by `topology_cache_timeout` of the deployment.
+For definitions stored on GitHub, the behaviour depends on `topology_cache_mode` in the sandbox-service configuration. The topology of a GitHub definition is cached per branch for the time set by `redis.topology_cache_timeout` in the sandbox-service configuration (30 days by default).
 
 * **AGGRESSIVE** (default): The branch is not resolved to a commit. Changes of `topology.yml` pushed to the branch are not seen until the cached topology expires, while the provisioning of a new sandbox uses the latest commit of the branch.
 * **FRESH_IMPORT**: Like AGGRESSIVE, but creating a sandbox definition reads `topology.yml` again and refreshes the cache, so pools created afterwards use the new topology. To pick up a pushed change, delete the definition and create it again.

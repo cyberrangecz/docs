@@ -1,6 +1,6 @@
 ## Images Overview
 
-Provides a list of available images that can be installed on virtual machines. The page is available to sandbox organizers; trainees cannot list the images. Each row contains the following values of image parameters:
+Provides a list of available images that can be installed on virtual machines. The page is available to sandbox designers, organizers and administrators; trainees cannot list the images. Each row contains the following values of image parameters:
 
 * **Name**: The unique name of the image.
 * **Default User**: User used to login to the virtual machine via GUI or connect via SSH.

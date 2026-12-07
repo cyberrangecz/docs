@@ -59,9 +59,9 @@ On top of [Ansible special variables](https://docs.ansible.com/ansible/latest/re
 
 ### Stage One
 
-Before the `playbook.yml` of the definition runs, the platform configures the sandbox with its own Ansible playbook, the stage one ([ansible-stage-one](https://github.com/cyberrangecz/ansible-stage-one)). It configures the networking and the hostnames, user access, Docker containers, NetBird, and monitoring exporters. Hosts in the `unmanaged_hosts` group are skipped, see [managed hosts](topology-definition.md#managed-hosts).
+Before the `playbook.yml` of the definition runs, the platform configures the sandbox with its own Ansible playbook, the stage one ([ansible-stage-one](https://github.com/cyberrangecz/ansible-stage-one)). It configures the networking and the hostnames, user access, Docker containers, NetBird, and monitoring exporters. Hosts in the `unmanaged_hosts` group are skipped (ansible-stage-one v2.3.0 or later), see [managed hosts](topology-definition.md#managed-hosts).
 
-* Since ansible-stage-one v2.0.0, the stage one sets the hostname of each node to its name in the topology definition, but it no longer edits `/etc/hosts` or sets `manage_etc_hosts` in the cloud-init configuration. If the provisioning needs name resolution of the sandbox nodes, configure it in `playbook.yml`.
+* The stage one sets the hostname of each node to its name in the topology definition. Since ansible-stage-one v2.0.0, it no longer edits `/etc/hosts` or sets `manage_etc_hosts` in the cloud-init configuration. If the provisioning needs name resolution of the sandbox nodes, configure it in `playbook.yml`.
 * The NetBird agent is installed on the [VPN entrypoints](topology-definition.md#entrypoints) that run Ubuntu, Debian 12 or newer, or OPNsense (FreeBSD). The stage one enables IP forwarding on them and joins them to the NetBird network. Other Linux distributions and Windows hosts are skipped.
 
 ### Ansible Inventory

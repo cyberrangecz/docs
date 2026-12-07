@@ -32,7 +32,7 @@ Release v2026.12 is the Helm chart `crczp-head` 6.0.0, deployed by [devops-tf-de
 | Component                       | Version | Note                                                                                  |
 |---------------------------------|---------|---------------------------------------------------------------------------------------|
 | crczp-head (Helm chart)         | 6.0.0   | `appVersion` v2026.12                                                                 |
-| frontend                        | v3.12.0 |                                                                                       |
+| frontend                        | v3.12.1 |                                                                                       |
 | training-service                | v3.3.0  | irreversible database migrations, see the upgrade steps                               |
 | user-and-group-service          | v2.1.1  |                                                                                       |
 | answers-storage-service         | v2.0.1  |                                                                                       |
@@ -51,9 +51,9 @@ Release v2026.12 is the Helm chart `crczp-head` 6.0.0, deployed by [devops-tf-de
 
 ### Upgrade Steps
 
-The steps assume a deployment made with devops-tf-deployment. Do them in this order.
+The steps assume a deployment made with devops-tf-deployment. Do them in this order, and upgrade all services together, because the frontend and the training-service API changed in step.
 
-1. **Back up the PostgreSQL databases.** The migrations of training-service v3 delete data (beta testing groups, MITRE technique keys in an invalid format) and change archived training runs to finished. They cannot be rolled back, so a `helm rollback` to an older head chart does not work afterwards.
+1. **Back up the PostgreSQL databases.** The migrations of training-service v3 delete data (the per-level attachments, which are not copied to the new attachment store; beta testing groups; MITRE technique keys in an invalid format) and change archived training runs to finished. They cannot be rolled back, so a `helm rollback` to an older head chart does not work afterwards.
 2. **Prepare for sandbox-service 4.0.0** if the deployment runs an older sandbox-service (head chart 3.x): rename the `unmanaged_hosts` groups in topology definitions and update custom values, as described in [Upgrading to sandbox-service 4.0.0](#upgrading-to-sandbox-service-400).
 3. **Switch to devops-tf-deployment v3.0.0** and keep your `deployment.tfvars`. If you set `head_version` there, set it to `6.0.0`, or remove it to use the default.
 4. **Apply the base resources** in `tf-openstack-base` (tf-module-openstack-base v1.3.0, OpenStack only). Set `hypervisor_cidr` only if you want [network forwarding](openstack-requirements.md#network-forwarding).
@@ -66,7 +66,7 @@ Also check the following.
 * **VPN access**: the portal offers VPN access to sandboxes only when it is turned on. tf-module-helm turns it on when `netbird_domain` is set. Otherwise it stays off, unless you set `frontend.sandboxAccess.vpn` in your values file.
 * **NetBird network range**: tf-module-netbird v2.2.1 pins the NetBird network range to `100.64.0.0/16`, which re-addresses every peer once. It also removes NetBird's Default All-to-All policy, which let peers of different sandboxes reach each other.
 * **SMTP**: `smtp_config` in `deployment.tfvars` now reaches the sandbox-service configuration. Before, it had no effect, so check its values if you set it.
-* **CVE-2026-114938 stopgap**: the Helm chart sets `JAVA_TOOL_OPTIONS` to `-XX:-UseBASE64Intrinsics` in the `environments` of training-service, user-and-group-service, answers-storage-service, and guacamole-service, and `LS_JAVA_OPTS` to the same flag for Logstash, which ignores `JAVA_TOOL_OPTIONS`. The Keycloak instance and the OpenSearch values of tf-module-helm set the flag too. If your values file sets one of these variables, your value replaces the chart's, so include the flag in it.
+* **CVE-2026-114938 stopgap**: the Helm chart sets `JAVA_TOOL_OPTIONS` to `-XX:-UseBASE64Intrinsics` in the `environments` of training-service, user-and-group-service, answers-storage-service, and guacamole-service, and `LS_JAVA_OPTS` to the same flag for Logstash, which ignores `JAVA_TOOL_OPTIONS`. The Keycloak instance of the head chart and the OpenSearch values of tf-module-helm set the flag too. If your values file sets one of these variables, your value replaces the chart's, so include the flag in it.
 * **Hand-written sandbox-service configuration**: deployments made with the Helm chart can skip this. sandbox-service v4.5.0 validates its configuration file strictly: unknown keys are rejected, and a value must have the type of its option (for example, a boolean is not accepted as a number). Compare your file with [config.yml-template](https://github.com/cyberrangecz/backend-sandbox-platform/blob/v4.5.0/sandbox-service/config.yml-template). New options are `trainee_sandbox_cleanup`, `lost_job_observer`, `cleanup_retry_limit`, and `cleanup_retry_delay`. A delay above 0 needs the RQ worker of the `default` queue started with `--with-scheduler`.
 * **Training and sandbox-service versions**: training-service v3.1.2 and newer sends the training access token to sandbox-service in a header, so it needs sandbox-service 4.3.2 or newer. Keep the versions of the release together when you pin images with `image_tags`.
 * **AWS deployments**: the sandbox-service image includes the OpenStack provider for OpenTofu, but not the AWS provider. On AWS, sandbox-service downloads it from `registry.opentofu.org`, so it needs outbound HTTPS access there.
